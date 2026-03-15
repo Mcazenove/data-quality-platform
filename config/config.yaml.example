@@ -1,0 +1,82 @@
+# ============================================================
+# 数仓血缘追踪与数据质量监控平台 - 配置文件
+# ============================================================
+
+# MySQL 元数据库连接 (存储血缘 & 质量检查结果)
+metadata_db:
+  host: "localhost"
+  port: 3306
+  user: "root"
+  password: "YOUR_PASSWORD"
+  database: "lineage_meta"
+  charset: "utf8mb4"
+
+# Hive 连接 (用于执行质量检查SQL)
+hive:
+  host: "localhost"
+  port: 10000
+  user: "hive"
+  database: "default"
+  auth: "NOSASL"
+
+# Hive Metastore (用于获取表元数据)
+hive_metastore:
+  host: "localhost"
+  port: 9083
+
+# SQL脚本扫描目录 (血缘解析的输入)
+lineage:
+  sql_dirs:
+    - "/opt/hive_scripts"                         # 生产环境SQL目录
+    - "sql/sample_hive_scripts"                   # 本项目示例SQL
+  sql_extensions:
+    - ".sql"
+    - ".hql"
+  # 默认数据库映射 (当SQL中未指定库名时)
+  default_db: "default"
+
+# 质量检查配置
+quality:
+  # 检查执行引擎: hive / mysql
+  engine: "hive"
+  # 历史数据量保留天数(用于环比波动计算)
+  volume_history_days: 7
+  # 分区时效性: 允许的最大延迟(小时)
+  default_partition_delay_hours: 4
+
+# 告警配置
+alert:
+  enabled: true
+  channels:
+    - type: "log"
+      enabled: true
+    - type: "webhook"
+      enabled: false
+      url: "http://localhost:8080/webhook/alert"
+    - type: "email"
+      enabled: false
+      smtp_host: "smtp.qq.com"
+      smtp_port: 465
+      sender: "YOUR_EMAIL"
+      password: ""
+      receivers:
+        - "YOUR_EMAIL"
+
+# DolphinScheduler API
+dolphinscheduler:
+  base_url: "http://localhost:12345/dolphinscheduler"
+  token: ""
+  project_name: "credit-quality-monitor"
+
+# DataGear 可视化
+datagear:
+  base_url: "http://localhost:50401"
+  user: "admin"
+  password: "admin"
+
+# 日志配置
+logging:
+  level: "INFO"
+  log_dir: "logs"
+  max_size_mb: 50
+  backup_count: 5

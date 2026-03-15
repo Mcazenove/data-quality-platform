@@ -1,0 +1,28 @@
+# 敏感配置备份
+config/config.yaml.bak
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 日志
+logs/
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 数据文件
+*.csv
+*.parquet
+data/

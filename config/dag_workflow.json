@@ -1,0 +1,74 @@
+{
+  "projectName": "credit-quality-monitor",
+  "processName": "credit_dw_quality_daily",
+  "description": "信贷数仓每日质量检查DAG",
+  "schedule": {
+    "cron": "0 0 6 * * ? *",
+    "timezone": "Asia/Shanghai",
+    "startTime": "2025-01-01 00:00:00",
+    "endTime": "2099-12-31 00:00:00"
+  },
+  "tasks": [
+    {
+      "name": "lineage_parse",
+      "type": "SHELL",
+      "command": "cd /opt/data-quality-platform && python main.py lineage parse",
+      "dependencies": [],
+      "retry": 1,
+      "timeout_min": 30
+    },
+    {
+      "name": "quality_check_ods",
+      "type": "SHELL",
+      "command": "cd /opt/data-quality-platform && python main.py quality run --db ods_credit",
+      "dependencies": [
+        "lineage_parse"
+      ],
+      "retry": 2,
+      "timeout_min": 60
+    },
+    {
+      "name": "quality_check_dwd",
+      "type": "SHELL",
+      "command": "cd /opt/data-quality-platform && python main.py quality run --db dwd_credit",
+      "dependencies": [
+        "quality_check_ods"
+      ],
+      "retry": 2,
+      "timeout_min": 60
+    },
+    {
+      "name": "quality_check_dws",
+      "type": "SHELL",
+      "command": "cd /opt/data-quality-platform && python main.py quality run --db dws_credit",
+      "dependencies": [
+        "quality_check_dwd"
+      ],
+      "retry": 2,
+      "timeout_min": 60
+    },
+    {
+      "name": "quality_check_ads",
+      "type": "SHELL",
+      "command": "cd /opt/data-quality-platform && python main.py quality run --db ads_credit",
+      "dependencies": [
+        "quality_check_dws"
+      ],
+      "retry": 2,
+      "timeout_min": 60
+    },
+    {
+      "name": "quality_score_report",
+      "type": "SHELL",
+      "command": "cd /opt/data-quality-platform && python main.py quality report",
+      "dependencies": [
+        "quality_check_ads"
+      ],
+      "retry": 1,
+      "timeout_min": 15
+    }
+  ],
+  "globalParams": {},
+  "failureStrategy": "CONTINUE",
+  "alertOnFailure": true
+}
